@@ -1,5 +1,7 @@
 # Webjects.py 1.0
 
+Webjects.py is a web server that implements a content management system via a web interface. It is somewhat inspired by the Smalltalk environments, but uses the Python programming language. The [webject-image GitHub repository](https://github.com/stefan-c-kremer/webject-image) contains start-up environments from which websites can be built.
+
 Webjects opens a persistent Python desktop from a Pyrsisto image. Teams work with **one developer per local working Image** and share text revisions through GitHub. The six primitive Webject classes and the Workspace live in the [Bootstrap Image](https://github.com/stefan-c-kremer/webject-image/blob/975b0b9f957cdfcf7f5ec19ff5814d64286e82c9/bootstrap/image.json).
 
 ## Install from source
@@ -99,3 +101,7 @@ node tests/browser.cjs
 The optional browser test needs Playwright and Chrome. Tests use temporary copies. The [bootstrap plan](BOOTSTRAP.md) and [design notes](DESIGN.md) describe the larger system. This version implements a single vertical desktop and synchronous clicks. The public application server, user and session management, multiple pages, general layout managers and async dialogs remain future work. The local bridge uses Pyrsisto internals for ordered fields, approvals and copying a small database into memory per interaction.
 
 Run `python3 package_release.py` to build local distribution archives with the sibling Pyrsisto checkout and pinned Bootstrap Image.
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE).

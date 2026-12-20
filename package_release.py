@@ -19,7 +19,7 @@ for node in graph["nodes"].values():
 dist = root / "dist"
 dist.mkdir(exist_ok=True)
 pyrsisto = root.parent / "pyrsisto-repo"
-host = {name: root / name for name in ("Webjects.command", "README.md", "BOOTSTRAP.md",
+host = {name: root / name for name in ("Webjects.command", "LICENSE", "README.md", "BOOTSTRAP.md",
                                       "DESIGN.md", "examples/inspector.py", ".gitignore",
                                       ".gitattributes", "tests/test_desktop.py",
                                       "tests/test_images.py", "tests/browser.cjs")}
@@ -42,4 +42,4 @@ def archive(title, files):
 
 
 (dist / "SHA256SUMS").write_text(archive("Webjects-1.0", host) +
-                                 archive("Bootstrap-Image-1.0", source))
+                                 archive("Bootstrap-Image-1.0", {**source, "LICENSE": root / "LICENSE"}))
