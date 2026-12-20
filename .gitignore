@@ -1,0 +1,20 @@
+# Hold historical source for local review until a publication audit.
+legacy/
+storserv_data/
+*.dump
+*.pem
+*.key
+*.py[cod]
+__pycache__/
+.env*
+.venv/
+.DS_Store
+.working/
+*.db
+*.db-*
+*.approvals.json
+
+prototype-v0/
+*.image
+
+dist/
