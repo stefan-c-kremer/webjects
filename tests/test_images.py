@@ -24,6 +24,29 @@ class Images(unittest.TestCase):
         self.path = initialize(self.base / "working")
         self.out = self.base / "src"
 
+    def test_classless_object_roundtrip(self):
+        from pyrsisto.ownership import CLASS_SLOT
+
+        handle(self.path, dict(sender="desktop.workspace.execute", approve=True,
+                               inputs={"desktop.workspace.editor": (
+                                   "application.settings = db.Object()\n"
+                                   "application.settings.title = 'My site'\n"
+                                   "application.settings.heading = Method('def heading(self):\\n  return self.title.upper()')\n"
+                                   "application.alias = application.settings")}))
+        with connect(self.path) as db:
+            identity = db.application.settings._id
+            self.assertEqual(db.application.alias.heading(), "MY SITE")
+        export_image(self.path, self.out)
+        copy = import_image(self.base / "copy", self.out)
+        with connect(copy) as db:
+            self.assertEqual(db.application.settings._id, identity)
+            self.assertEqual(db.application.alias._id, identity)
+            for obj in (db.application, db.system, db.application.settings):
+                self.assertNotIn(CLASS_SLOT, obj)
+            db.application.alias.title = "Updated"
+            self.assertEqual(db.application.settings.heading(), "UPDATED")
+            self.assertIsInstance(db.desktop, db.classes.Page)
+
     def test_roundtrip_and_diff(self):
         export_image(self.path, self.out)
         self.assertEqual(files(self.out), files(BOOTSTRAP))

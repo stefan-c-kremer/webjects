@@ -1,4 +1,6 @@
 """Private working databases and local approval files."""
+from contextlib import contextmanager
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -39,3 +41,17 @@ def connect(path):
     except BaseException:
         db.close()
         raise
+
+
+@contextmanager
+def image_lock(folder, *, exclusive=False):
+    """Keep a running desktop's directory stable across local launchers."""
+    fd = os.open(folder, os.O_RDONLY)
+    try:
+        try:
+            fcntl.flock(fd, (fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH) | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise ValueError("Close other Webjects launchers using this copy and try again.") from None
+        yield
+    finally:
+        os.close(fd)

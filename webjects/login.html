@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Webjects · Sign in</title>
+<link rel="stylesheet" href="/login.css">
+<script defer src="/login.js"></script></head>
+<body><main>
+<strong>Webjects</strong>
+<h1>Sign in</h1>
+<p>Sign in to open your local Python workspace.</p>
+<form action="/login" method="post">
+<label>Username<input type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required></label>
+<label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+<button type="submit">Sign in</button>
+</form>
+<p role="alert"></p>
+</main></body></html>

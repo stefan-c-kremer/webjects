@@ -1,0 +1,28 @@
+
+#accounts {width:min(92vw,540px);max-height:85vh;overflow:auto;padding:24px;color:var(--ink)}
+#accounts-close {float:right}
+#accounts label {display:block;margin:12px 0}
+#accounts input,#accounts select {display:block;font:inherit;width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:6px}
+#accounts button {background:#204cc1;color:white;display:inline-flex;padding:7px 12px}
+#accounts ul {list-style:none;padding:0}
+#accounts li {display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#accounts [role=alert] {color:#982040}
+#accounts form button {float:none;font-size:14px}
+@media(max-width:540px){
+ header .top {gap:6px;flex-wrap:wrap;height:auto;min-height:66px;padding:10px 0}
+ header .top svg {display:none}
+ header .top strong {font-size:17px}
+ header #owner-lock, header #owner-users {padding:6px 8px;font-size:13px}
+}
+#image-export {width:min(94vw,510px);max-height:90vh;overflow:auto;padding:24px;font-size:15px}
+#image-export h2,#image-export h3 {margin:0;padding:0}
+#image-export p {color:#475a73;font-size:14px;margin:6px 0 14px}
+#image-export label,#image-export legend {font-weight:600}
+#image-export fieldset {margin:16px 0;padding:12px 15px 0;border:1px solid var(--line);border-radius:9px}
+#image-export input:not([type=radio]):not([type=checkbox]) {width:100%;padding:9px;border:1px solid var(--line);border-radius:6px;font:inherit;margin:5px 0 9px}
+#image-export input {accent-color:var(--blue)}
+#image-export footer {display:flex;justify-content:flex-end;gap:10px}
+#image-export button {float:none;font-size:14px;padding:10px 14px}
+#image-export [type=submit] {background:var(--blue);color:white}
+#image-export [role=alert] {color:#a21b3d}
+#image-export button:disabled {opacity:.65}

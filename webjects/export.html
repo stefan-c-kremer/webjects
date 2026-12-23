@@ -1,0 +1,25 @@
+<dialog id="image-export" aria-labelledby="export-title">
+<form method="post" autocomplete="off">
+<h2 id="export-title">Export image</h2>
+<p>Download a ZIP of the last saved image. Your working copy stays unchanged.</p>
+<label>Image name<input name="imageName" value="webjects-image" required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9_\-]{0,63}"></label>
+<fieldset><legend>Who will install it?</legend>
+<label><input type="radio" name="mode" value="public" checked> Public template</label>
+<p>Anyone who installs a copy can create its principal owner.</p>
+<label><input type="radio" name="mode" value="private"> Private transfer</label>
+<p>The recipient needs a temporary password and must choose a new one within 7 days.</p>
+</fieldset>
+<fieldset id="transfer-fields" disabled hidden>
+<legend>Activation</legend>
+<label>Temporary password<input type="password" name="temporary" autocomplete="new-password" minlength="15" required></label>
+<label>Confirm temporary password<input type="password" name="repeat" autocomplete="new-password" minlength="15" required></label>
+<p>Use 15–256 characters. Share it separately. Each installation can activate once. The ZIP itself is unencrypted.</p>
+</fieldset>
+<h3>Sanitization</h3>
+<p>Always removes all accounts, credentials and memberships. Resets the Workspace editor and transcript.</p>
+<label><input name="clearApplication" type="checkbox"> Clear application data</label>
+<p>Replaces the entire application object with an empty one. Review methods, browser assets and other objects for secrets before sharing.</p>
+<p role="alert"></p>
+<footer><button type="button">Cancel</button><button type="submit">Download ZIP</button></footer>
+</form>
+</dialog>

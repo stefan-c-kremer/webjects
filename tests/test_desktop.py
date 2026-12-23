@@ -1,7 +1,10 @@
 import json
+import socket
+import ssl
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
@@ -101,20 +104,65 @@ def render(self, path):
         with self.assertRaises(ValueError):
             handle(self.path, click("1", selection="print('absent')"))
 
+    def test_password_only_owner(self):
+        from webjects.auth import Owner, derive
+        password = "existing local password"
+        salt = bytes(range(16))
+        original = salt + derive(password, salt)
+        legacy = self.path.with_suffix(".owner")
+        legacy.write_bytes(original)
+        owner = Owner(self.path)
+        self.assertEqual(owner.login("owner", password)[0], 200)
+        self.assertEqual(owner.login("someone", password)[0], 403)
+        self.assertFalse(legacy.exists())
+        self.assertEqual((legacy.parent / ".pre-security" / legacy.name).read_bytes(), original)
+
     def test_local_transport(self):
         with Desktop(self.path) as server:
-            thread = threading.Thread(target=server.serve_forever, args=(0.01,))
+            thread = threading.Thread(target=server.serve_forever)
             thread.start()
             try:
-                def request(payload, origin=server.origin, token=server.token):
+                context = ssl.create_default_context(cafile=str(server.cert))
+                with socket.create_connection(server.listener.getsockname(), timeout=5) as raw:
+                    raw.sendall(b"GET / HTTP/1.1\r\nHost: localhost\r\n\r\n")
+                    try:
+                        self.assertFalse(raw.recv(32).startswith(b"HTTP/"))
+                    except ConnectionResetError:
+                        pass
+                with urlopen(server.origin, context=context, timeout=5) as page:
+                    self.assertIn(b"Owner access", page.read())
+                launch = server.owner.launch
+                def send(route, token, payload=None, origin=server.origin):
                     headers = {"Origin": origin, "Authorization": "Bearer " + token,
                                "Content-Type": "application/json"}
-                    with urlopen(Request(server.origin + "/event", json.dumps(payload).encode(),
-                                         headers), timeout=10) as response:
-                        return json.load(response)
-                for bad in (dict(origin="https://example.org"), dict(token="invalid")):
+                    with urlopen(Request(server.origin + route, json.dumps(payload).encode(),
+                                         headers), context=context, timeout=10) as response:
+                        return response.read().decode()
+
+                password = dict(username="alice", password="temporary test phrase")
+                for route, key, body in [("/setup", "unknown", password),
+                                         ("/event", launch, click("application.changed=True"))]:
+                    with self.assertRaises(HTTPError) as caught:
+                        send(route, key, body)
+                    caught.exception.close()
+                    self.assertEqual(caught.exception.code, 403)
+                self.assertIsNone(server.process)
+                self.assertEqual(send("/status", launch), "setup")
+                first = send("/setup", launch, password)
+                self.assertEqual(send("/status", launch), "login")
+                with self.assertRaises(HTTPError) as caught:
+                    send("/setup", launch, dict(password, username="bob"))
+                caught.exception.close()
+                self.assertEqual(caught.exception.code, 409)
+                send("/logout", first)
+                session = send("/login", launch, password)
+                def request(payload, origin=server.origin, token=session):
+                    return json.loads(send("/event", token, payload, origin))
+
+                for bad in (dict(origin="https://example.org"), dict(token="invalid"), dict(token=first), dict(token=launch)):
                     with self.assertRaises(HTTPError) as caught:
                         request(None, **bad)
+                    caught.exception.close()
                     self.assertEqual(caught.exception.code, 403)
                 self.assertIn("SyntaxError", request(click("1 = 2"))["error"])
                 request(click(INSPECTOR, approve=True))
@@ -122,6 +170,19 @@ def render(self, path):
                 self.assertIn("desktop.inspector.inspect", controls(request(None)["view"]))
                 result = request(click("1+2\n4+5", "evaluate", selection="4+5"))
                 self.assertEqual(controls(result["view"])["desktop.workspace.output"]["value"], "9")
+                server.owner.sessions[session] = (0 - 901, *server.owner.sessions[session][1:])
+                with self.assertRaises(HTTPError) as caught:
+                    request(click("application.changed=True"))
+                caught.exception.close()
+                self.assertEqual(caught.exception.code, 403)
+                # Keep both HTTPS attempts inside the one-second retry window.
+                with patch("webjects.auth.time") as clock:
+                    clock.monotonic.return_value = 100
+                    for expected in (403, 429):
+                        with self.assertRaises(HTTPError) as caught:
+                            send("/login", launch, dict(password, username="wrong"))
+                        caught.exception.close()
+                        self.assertEqual(caught.exception.code, expected)
             finally:
                 server.shutdown()
                 thread.join()

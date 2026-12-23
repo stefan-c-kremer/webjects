@@ -5,9 +5,10 @@ from types import SimpleNamespace
 
 from . import Storage, _current
 from .image import connect, approvals, write_json
+from .security import authorized, claimed
 
 
-def handle(path, message):
+def handle(path, message, identity=None, *, workspace_user=None):
     with connect(path) as db:
         before = set(db._trusted_methods)
         with Storage(trusted_methods=before) as snapshot:
@@ -17,6 +18,11 @@ def handle(path, message):
             token = _current.set(ctx)
             try:
                 with db.transaction():
+                    ctx.user = workspace_user
+                    if claimed(db) or identity is not None:
+                        if not identity or not authorized(db, *identity):
+                            raise PermissionError("Desktop access denied")
+                        ctx.user = db.security.users[identity[0]]
                     view = db.system.respond(ctx)
                     json.dumps(view, allow_nan=False)
                     after = set(db._trusted_methods)
@@ -35,11 +41,11 @@ def worker(path, pipe):
     with pipe:
         while True:
             try:
-                message = json.loads(pipe.recv_bytes())
+                identity, message = json.loads(pipe.recv_bytes())
             except EOFError:
                 break
             try:
-                result = {"view": handle(path, message)}
+                result = {"view": handle(path, message, identity)}
             except BaseException:
                 result = {"error": traceback.format_exc()}
             pipe.send_bytes(json.dumps(result).encode())

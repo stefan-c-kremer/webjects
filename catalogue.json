@@ -1,0 +1,143 @@
+{
+  "images": [
+    {
+      "id": "boot-000",
+      "title": "Basic Workspace",
+      "source": "images/bootstrap",
+      "revision": "975b0b9f957cdfcf7f5ec19ff5814d64286e82c9",
+      "parent": null,
+      "description": "Write and run Python in the original Workspace.",
+      "suggestedName": "boot-000-local"
+    },
+    {
+      "id": "boot-001",
+      "title": "Workspace with Object Inspector",
+      "source": "images/boot-001",
+      "revision": "1.0",
+      "parent": "boot-000",
+      "description": "Includes the basic Workspace plus a tool for browsing objects, fields and Python methods.",
+      "suggestedName": "boot-001-local"
+    },
+    {
+      "id": "boot-002",
+      "title": "Editable Object Inspector",
+      "source": "images/boot-002",
+      "revision": "1.0",
+      "parent": "boot-001",
+      "description": "Edit field values and review and save Python methods directly in the Inspector.",
+      "suggestedName": "boot-002-local"
+    },
+    {
+      "id": "boot-003",
+      "title": "Website publisher",
+      "source": "images/boot-003",
+      "revision": "2.0",
+      "parent": "boot-002",
+      "description": "Create and preview websites with the Workspace and editable Object Inspector. Download a site as HTML and CSS.",
+      "suggestedName": "boot-003-local"
+    },
+    {
+      "id": "academic-001",
+      "title": "Academic Helpdesk",
+      "source": "images/academic-001",
+      "revision": "1.0",
+      "parent": "boot-003",
+      "description": "Manage course offerings, combine teaching roles and preview student views. Test locally with fictional accounts or deploy with university LDAP.",
+      "suggestedName": "academic-001-local",
+      "fork": true
+    },
+    {
+      "id": "boot-004",
+      "title": "Welcome page editor",
+      "parent": "boot-003",
+      "source": "images/boot-004",
+      "revision": "1.0",
+      "description": "Edit application.welcomePage in the Inspector and preview the saved heading and message privately.",
+      "suggestedName": "boot-004-local"
+    },
+    {
+      "id": "academic-002",
+      "title": "Academic Helpdesk \u00b7 Welcome editor",
+      "parent": "boot-004",
+      "source": "images/academic-002",
+      "revision": "1.0",
+      "description": "Preview a welcome page privately. Authorized publishers can update the hosted Helpdesk sign-in page and restore earlier versions.",
+      "suggestedName": "academic-002-local",
+      "fork": true,
+      "overlay": "academic-001",
+      "welcomeHeading": "Helpdesk"
+    },
+    {
+      "id": "boot-005",
+      "title": "Editable site content",
+      "parent": "boot-004",
+      "source": "images/boot-005",
+      "revision": "1.0",
+      "description": "Edit and preview a welcome page and cookie disclosure in the Object Inspector.",
+      "suggestedName": "boot-005-local"
+    },
+    {
+      "id": "academic-003",
+      "title": "Academic Helpdesk \u00b7 Editable site content",
+      "parent": "boot-005",
+      "source": "images/academic-003",
+      "revision": "1.0",
+      "description": "Publish the welcome page and cookie disclosure independently with revision history and restore.",
+      "suggestedName": "academic-003-local",
+      "fork": true,
+      "overlay": "academic-001",
+      "welcomeHeading": "Helpdesk"
+    },
+    {
+      "id": "academic-004",
+      "title": "Academic Helpdesk \u00b7 Course administration",
+      "parent": "boot-005",
+      "source": "images/academic-004",
+      "revision": "1.0",
+      "description": "Manage offerings, instructor contacts and multiple roles. Search rosters and review university classlists before import.",
+      "suggestedName": "academic-004-local",
+      "fork": true,
+      "overlay": "academic-001",
+      "welcomeHeading": "Helpdesk",
+      "contentSource": "academic-003"
+    },
+    {
+      "id": "academic-005",
+      "title": "Academic Helpdesk \u00b7 Private questions and answers",
+      "parent": "boot-005",
+      "source": "images/academic-005",
+      "revision": "1.0",
+      "description": "Ask the teaching team or instructors privately. Follow threads and manage a teaching team queue.",
+      "suggestedName": "academic-005-local",
+      "fork": true,
+      "overlay": "academic-001",
+      "welcomeHeading": "Helpdesk",
+      "contentSource": "academic-003",
+      "discussionGuide": true
+    },
+    {
+      "id": "boot-006",
+      "title": "Server Administration",
+      "parent": "boot-005",
+      "source": "images/boot-006",
+      "revision": "1.0",
+      "description": "Check service status, back up the image and manage approved releases from the desktop.",
+      "suggestedName": "boot-006-local"
+    },
+    {
+      "id": "academic-006",
+      "title": "Academic Helpdesk \u00b7 Extensions and special consideration",
+      "parent": "boot-006",
+      "source": "images/academic-006",
+      "revision": "1.0",
+      "description": "Manage extensions and special consideration. Authorized operators can administer the hosted server.",
+      "suggestedName": "academic-006-local",
+      "fork": true,
+      "overlay": "academic-001",
+      "welcomeHeading": "Helpdesk",
+      "contentSource": "academic-003",
+      "discussionGuide": true,
+      "requestGuide": true
+    }
+  ]
+}

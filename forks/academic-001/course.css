@@ -1,0 +1,8 @@
+#course-open{padding:6px 10px;color:#162842;background:#fce9c5}
+#course-setup input{display:block;width:100%;height:auto;margin:4px 0 12px;padding:9px;font:inherit;border-radius:6px;border:1px solid #abbacf}
+#course-setup button,#course-links a{display:inline-block;padding:10px 16px;border-radius:6px;color:white;background:#204cc1;font:600 15px system-ui;text-decoration:none}
+#course-close{margin-top:16px}
+#course-error{color:#952031}
+@media(max-width:990px){header .top{height:auto;min-height:66px;flex-wrap:wrap;padding:10px 0}.image{display:none}}
+
+#course-links{display:flex;flex-wrap:wrap;gap:10px}

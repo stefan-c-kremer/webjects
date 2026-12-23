@@ -1,0 +1,17 @@
+<dialog id="accounts" aria-labelledby="accounts-title">
+<button id="accounts-close" type="button">Close</button>
+<h2 id="accounts-title">User Manager</h2>
+<p>Only owners can open this desktop. They can run Python on this Mac.</p>
+<ul></ul>
+<form method="post">
+<h3>Add an account</h3>
+<label>Username<input name="username" required maxlength="64" autocomplete="username"></label>
+<label>Group<select name="group">
+<option>users</option><option>editors</option><option>developers</option><option>owners</option>
+</select></label>
+<label>New password<input name="password" type="password" autocomplete="new-password" minlength="15" required></label>
+<label>Confirm password<input name="confirmation" type="password" autocomplete="new-password" required></label>
+<button type="submit">Create account</button>
+</form>
+<p role="alert"></p>
+</dialog>

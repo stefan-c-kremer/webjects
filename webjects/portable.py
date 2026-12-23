@@ -114,7 +114,15 @@ def export_image(path, target, *, include_workspace=False, update=False):
     """Export one committed snapshot. Update only an existing image-only directory."""
     pins = json.loads(approvals(path).read_text())
     with Storage(path, readonly=True, trusted_methods=pins) as db, db._readonly_transaction():
-        files = _files(db, include_workspace)
+        from .security import claimed, strip_accounts
+        if claimed(db):
+            with Storage(trusted_methods=pins) as snapshot:
+                db._db.backup(snapshot._db)
+                with snapshot.transaction():
+                    strip_accounts(snapshot)
+                    files = _files(snapshot, include_workspace)
+        else:
+            files = _files(db, include_workspace)
     if target.is_symlink() or target.resolve() in path.resolve().parents:
         raise ValueError("Use a separate image directory")
     if target.exists():
@@ -157,11 +165,20 @@ def _read(folder, filename):
     return file.read_bytes().decode()
 
 
-def import_image(folder, source):
+def import_image(folder, source, *, lineage=None):
     """The caller explicitly trusts the reviewed image. Rebuild without calling constructors."""
     if folder.exists() or folder.is_symlink():
         raise FileExistsError(folder)
+    from .bundles import TRANSFER, unpack, install_activation
+    if source.is_file():
+        with TemporaryDirectory() as tmp:
+            unpack(source, Path(tmp))
+            return import_image(folder, Path(tmp), lineage=lineage)
     graph = json.loads((source / "image.json").read_bytes())
+    transfer = graph["format"] == TRANSFER
+    if transfer:
+        activation = graph.pop("activation", None)
+        graph["format"] = FORMAT
     if graph["format"] != FORMAT or graph["pyrsisto_commit"] != PIN:
         raise ValueError("Unsupported image or Pyrsisto revision")
     folder.parent.mkdir(parents=True, exist_ok=True)
@@ -209,6 +226,10 @@ def import_image(folder, source):
             rebuilt = _files(db, True)
             if json.loads(rebuilt["image.json"]) != graph:
                 raise ValueError("Image graph or source paths do not round-trip")
+            if lineage and "webjectsLineage" not in db:
+                db.webjectsLineage = json.dumps(lineage)
+            if transfer:
+                install_activation(db, activation)
             write_json(approvals(path), sorted(db._trusted_methods))
         stage.rename(folder)
     return folder / "desktop.db"

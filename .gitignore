@@ -18,3 +18,16 @@ prototype-v0/
 *.image
 
 dist/
+*.owner
+.webjects-tls/
+.pre-security/
+.webjects-images/
+.backups/
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.db.*
+*.p12
+*.pfx
+*.zip

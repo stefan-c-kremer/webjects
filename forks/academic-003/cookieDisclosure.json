@@ -1,0 +1,5 @@
+{
+  "summary": "Helpdesk uses one required cookie to keep you signed in.",
+  "heading": "How Helpdesk uses cookies",
+  "message": "When you sign in, Helpdesk sets one required session cookie (__Host-WebjectsCourse). It contains a random identifier that lets Helpdesk recognize you across pages and tabs. Your password and course work are never stored in the cookie.\n\nYour session ends after 30 minutes of inactivity or 8 hours after sign-in, whichever comes first. Signing out ends the session and clears the cookie. On a shared computer, sign out before you leave.\n\nHelpdesk does not use this cookie for advertising or analytics. Blocking it prevents you from staying signed in."
+}

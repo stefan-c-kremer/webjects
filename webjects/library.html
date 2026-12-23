@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Webjects · Image library</title>
+<link rel="stylesheet" href="/library.css">
+<script defer src="/library.js"></script>
+</head>
+<body>
+<header><div><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+<path d="M2 10L16 2 30 10 16 18Z" fill="#78aaff"/>
+<path d="M2 15L16 23 30 15M2 21L16 29 30 21" stroke="#fff" stroke-width="3"/>
+</svg><strong>Webjects</strong><span>Local images</span></div></header>
+<main>
+<h1>Image library</h1>
+<p id="notice" role="status">Open the private link from the Webjects Images launcher.</p>
+<div id="library" hidden>
+<section id="installed">
+<h2>Your saved copies</h2>
+<p id="empty">No saved copies yet. Create your first one below.</p>
+<p id="resume" hidden>Rename changes the local name. Upgrade adds features to this copy and keeps its accounts and saved work.</p>
+<ul></ul>
+</section>
+<section id="new-image">
+<h2>Install a separate copy</h2>
+<p>Each new copy has its own owner and saved work. Creating one leaves your other copies unchanged.</p>
+<div id="choices" hidden>
+<button id="starter" aria-pressed="true">Starter templates</button>
+<button id="upload" aria-pressed="false">Import ZIP</button>
+</div>
+<div id="templates" hidden></div>
+<div id="import">
+<p>Choose a shared image from <strong>Export</strong>. Keep the ZIP compressed. Webjects-Recipient.zip is the installer.</p>
+<label id="pick">Webjects ZIP<input type="file" accept=".zip,application/zip" id="file"></label>
+</div>
+<form hidden>
+<p id="summary"></p>
+<label>Name for your new copy<input name="imageName" type="text" maxlength="64" required autocomplete="off"></label>
+<details>
+<summary>Review files and source code</summary>
+<label>Image file<select id="files"></select></label>
+<pre tabindex="0"></pre>
+</details>
+<label id="warning"><input name="trust" type="checkbox" required>
+<span>I trust this image and its author. Its Python code can access files and run programs on this computer.</span></label>
+<button type="submit" disabled>Install and open</button>
+</form>
+<p role="alert"></p>
+</section>
+
+</div>
+<dialog aria-labelledby="action">
+<form id="manage">
+<h2 id="action"></h2>
+<p id="plan"></p>
+<label>Saved copy name<input name="newName" maxlength="64" required autocomplete="off"></label>
+<p>Save your work first. This closes any session for this copy in this launcher.</p>
+<p role="alert"></p>
+<button type="button" id="cancel">Cancel</button>
+<button type="submit" id="confirm"></button>
+</form>
+</dialog>
+</main>
+</body></html>

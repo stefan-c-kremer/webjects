@@ -1,0 +1,11 @@
+<dialog id="course-start" aria-labelledby="course-title">
+<h2 id="course-title">Course portal</h2>
+<p>Explore courses and terms with fictional accounts. Open Instructor → Course roster to edit roles or preview another account. Use test data only. The deployed course supports verified university LDAP sign-in or an SSO gateway. Never enter a university password in this simulation.</p>
+<form id="course-setup" hidden>
+<label>Course name<input name="title" required maxlength="100" placeholder="Introduction to programming"></label>
+<button class="primary">Create test course</button>
+</form>
+<p role="alert" id="course-error"></p>
+<div id="course-links"></div>
+<button id="course-close">Back to Workspace</button>
+</dialog>

@@ -11,11 +11,12 @@ def main():
     parser = argparse.ArgumentParser(prog="python3 -m webjects",
                                      description="Webjects 1.0 local image host")
     parser.add_argument("--version", action="version", version="Webjects 1.0")
-    parser.add_argument("folder", nargs="?", type=Path, default=Path(".working"),
+    parser.add_argument("folder", nargs="?", type=Path, default=None,
                         help="private working directory (default .working)")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--library", action="store_true", help="open the local image library")
     mode.add_argument("--import-image", metavar="SOURCE", type=Path,
-                      help="install a reviewed text image into a new folder and exit")
+                      help="install a reviewed image directory or ZIP into a new folder and exit")
     mode.add_argument("--export", metavar="DEST", type=Path,
                       help="write a Git-friendly text image and exit")
     parser.add_argument("--trust-image", action="store_true",
@@ -25,13 +26,23 @@ def main():
                         help="export personal editor and transcript contents too")
     parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--open", action="store_true", help="open the local desktop in a browser")
+    parser.add_argument("--cert", type=Path, help="TLS certificate chain for 127.0.0.1")
+    parser.add_argument("--key", type=Path, help="matching private key")
     args = parser.parse_args()
+    if bool(args.cert) != bool(args.key):
+        parser.error("Specify --cert and --key together")
     if args.trust_image != bool(args.import_image):
         parser.error("Use --import-image SOURCE with --trust-image only after reviewing the code")
     if (args.include_workspace or args.update) and not args.export:
         parser.error("--update and --include-workspace require --export")
-    folder = args.folder.absolute()
+    folder = (args.folder or Path(".webjects-images" if args.library else ".working")).absolute()
+    certificate = (args.cert, args.key) if args.cert else None
     try:
+        if args.library:
+            from .library import Library
+            with Library(folder, args.port, certificate) as library:
+                run(library, args.open)
+            return
         if args.import_image:
             print("Installed", import_image(folder, args.import_image))
             return
@@ -45,15 +56,19 @@ def main():
             db.check_integrity()
     except (OSError, ValueError, KeyError) as exc:
         parser.error(str(exc))
-    with Desktop(path, args.port) as server:
-        print(f"Working image: {path}\nPrivate developer URL (runs local Python): "
-              f"{server.url}\nCtrl-C to stop.", flush=True)
-        if args.open:
-            webbrowser.open(server.url)
-        try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            pass
+    with Desktop(path, args.port, certificate=certificate) as server:
+        run(server, args.open)
+
+
+def run(server, open_browser):
+    print(f"TLS certificate: {server.cert}\nPrivate launch URL (runs local Python): "
+          f"{server.url}\nCtrl-C to stop.", flush=True)
+    if open_browser:
+        webbrowser.open(server.url)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
 
 
 if __name__ == "__main__":

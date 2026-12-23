@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Webjects · Create owner account</title>
+<link rel="stylesheet" href="/login.css">
+<script defer src="/login.js"></script></head>
+<body><main>
+<strong>Webjects</strong>
+<h1>Create owner account</h1>
+<p>Choose a password of 15 to 256 characters. This account can run Python on this Mac.</p>
+<form action="/setup" method="post">
+<label>Username<input type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required></label>
+<label>New password<input type="password" name="password" autocomplete="new-password" minlength="15" required></label>
+<label>Confirm password<input type="password" name="confirmation" autocomplete="new-password" minlength="15" required></label>
+<button type="submit">Create owner account</button>
+</form>
+<p role="alert"></p>
+</main></body></html>

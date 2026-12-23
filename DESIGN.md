@@ -6,9 +6,19 @@ Webjects.py programmers build the interface in Python. The framework handles HTM
 
 The application is a persistent singleton. The name `application` refers to the existing object in Pyrsisto. Its identity, interface and data survive server restarts.
 
+Classless objects and class instances are both first-class. The application and system objects own their methods directly. The desktop is an instance of Page. Object creation should let a developer choose **Object** without selecting a class, or **Instance of a class** when shared behavior is useful. Inspection, method editing, access control and persistence must work in either case. Only class instances need a class link.
+
 - **Database initialization** creates the minimal application root once. Repeating initialization must preserve the existing root and its contents.
 - **Application development** uses ordinary Python statements in a separate administrative session or script to extend the stored object. Developers can add a page, change a property or attach data independently. Replaying the full construction history could overwrite existing objects.
 - **Web-server startup** revives the application through the Pyrsisto client. Startup and request handling never run application construction scripts, invoke a singleton constructor or reset stored defaults. If the root is missing, the server should report the initialization problem and leave the database untouched.
+
+### Developer mode on a hosted image
+
+Students, teaching staff and developers enter through the same HTTPS site and login form. One authenticated session identifies the real account. Show **Developer mode** in the site navigation when that account belongs to the image's authorized developer group. Opening the Desktop, Object Inspector or Workspace uses the existing session. Returning to the course keeps that identity. Signing out ends access to both views. No second password, separate browser port or SSH tunnel is required.
+
+Site membership and course enrollment have different scopes. Allow a preauthorized developer to sign in without a course assignment. A course instructor can manage course roles but cannot grant developer membership through the roster. Assigning an instructor role, creating the first course or previewing a developer's account never grants development privileges.
+
+Check the authenticated account's current group membership on the server for every developer request, including direct URLs, reads, edits and execution. Deny access when membership cannot be established. Revocation must stop access from already-open tools. Disable development actions while previewing another user. Keep a separate workspace for each developer and record the real actor for changes. Keep privileged Python execution isolated from the process handling ordinary course requests.
 
 For example, a developer can add a first page in an administrative session.
 
@@ -28,6 +38,12 @@ application.home.title.text = "Our Store"
 ```
 
 The page and label retain their identities. Future sessions see the new default, subject to user overrides. Existing sessions keep their snapshots. Constructors remain useful for creating new children.
+
+## Objects can precede classes
+
+A programmer may build a classless singleton and later discover which behavior to share. A future Inspector should support extracting a class, promoting individual members, moving them back to an instance, assigning or detaching a class, and extracting common behavior into a superclass. Keep instance-specific data on the original object unless the programmer explicitly chooses otherwise.
+
+For example, extracting Person from a contact could promote displayName while leaving each name and address on its own object. Existing references must still reach the same contact. Show affected instances, name conflicts, inherited defaults and changed method approvals before committing. Preserve identity, ownership and permissions, skip constructors and roll back the entire change on failure.
 
 ## Programmer's environment
 
@@ -380,3 +396,13 @@ In this proposal the coroutine retains its original `self`, `interaction` and `e
 - Keep user overrides at property granularity. A change to one property must leave unrelated defaults available.
 
 An open question is how to handle a callback that changes a field while the user continues typing in it before the response arrives.
+
+## Academic starter releases
+
+The catalogue pins academic-001 to boot-003. Edit the general desktop in images/boot-003 and keep course additions in forks/academic-001. The release builder assembles a standalone desktop. Treat released sources as immutable. Installed copies have their own state and never track a moving parent.
+
+The catalogue pins academic-002 to boot-004 and reuses the course files from forks/academic-001 through the overlay key. The welcomeHeading entry sets the initial heading on the starter's classless application.welcomePage. For a future fork with changed course features, copy and edit the additions under a new versioned folder and omit the overlay key. Run `python package_release.py --recipient` and test both desktops. If the parent layout no longer has unique insertion points, packaging stops for review. Select the tested version explicitly in the hosted worker and server package before deployment. A new starter does not migrate working copies or the live course database.
+
+## Shared publication of site content
+
+Use classless application objects for new site copy. Define starter fields in the image, override academic wording under forks/academic-003, register allowed fields and limits in webjects/welcome.py and expose an Inspector shortcut with data-content and data-fields. Reuse the component review, publish and restore operations. Render only escaped published text on public pages. Never accept an arbitrary object path from the browser. Include tests for private drafts, access checks, concurrent edits, restoration and the affected public views.
